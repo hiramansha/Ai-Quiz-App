@@ -1,20 +1,47 @@
-# 🧠 QuizForge.ai — AI-Powered Dynamic Quiz Platform
+<div align="center">
 
-An intelligent, full-stack quiz application built with **Next.js**, **Tailwind CSS**, and **Google Gemini AI**. Generate custom, timed multiple-choice quizzes on any topic in seconds with instant AI explanations, keyboard navigation, performance analytics, and a persistent Hall of Fame leaderboard.
+# QuizForge.ai
 
-## ✨ Key Features
-- **Dynamic AI Quiz Generation:** Uses Gemini 2.5 Flash with Structured JSON Schema outputs for reliable MCQs.
-- **Customizable Difficulty & Length:** Choose between Easy, Medium, or Hard across 5, 10, or 15 questions.
-- **Live Countdown & Keyboard Controls:** 20-second visual timer per question with `1–4` hotkeys and `Enter` navigation.
-- **Post-Quiz Analytics:** Tracks accuracy percentage, average response speed, tier ranking (`S-Tier` to `B-Grade`), and shareable scorecards.
-- **Local Leaderboard:** Saves top 10 performances automatically in browser storage.
+**AI-Powered Dynamic Assessment & Quiz Platform**
 
-## 🛠️ Tech Stack
-- **Framework:** Next.js 15 (App Router)
-- **Styling:** Tailwind CSS & Lucide Icons
-- **AI Engine:** Google GenAI SDK (`@google/genai`)
+[![Next.js](https://img.shields.io/badge/Next.js_15-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Google Gemini](https://img.shields.io/badge/Gemini_2.5_Flash-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
+[![Vercel](https://img.shields.io/badge/Deploy_on_Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com/)
 
-## 🚀 Deployment
-1. Import this repository into [Vercel](https://vercel.com).
-2. Add `GEMINI_API_KEY` in **Project Settings → Environment Variables**.
-3. Click **Deploy**.
+</div>
+
+---
+
+### Overview
+
+**QuizForge.ai** is an intelligent full-stack quiz application that generates custom, timed multiple-choice assessments on any topic in seconds. Built with **Next.js App Router** and **Google Gemini AI**, it combines structured JSON generation with interactive game mechanics, real-time analytics, and persistent score tracking.
+
+---
+
+### Core Capabilities
+
+| Feature | Description |
+| :--- | :--- |
+| **Dynamic AI Engine** | Uses Gemini 2.5 Flash with strict JSON Schema validation to produce accurate MCQs and instant 1-sentence explanations. |
+| **Game Mechanics** | Includes a **50/50 Lifeline**, streak multipliers, synthesized Web Audio sound effects, and confetti celebrations. |
+| **Timer & Shortcuts** | 20-second visual countdown bar per question with full keyboard support (`1–4` to answer, `Enter` to advance). |
+| **Post-Quiz Analytics** | Calculates accuracy percentage, average response time, performance tier (`S-Tier` to `B-Grade`), and printable PDF reports. |
+| **Hall of Fame** | Automatically ranks and persists top 10 player scores locally in the browser. |
+
+---
+
+### Tech Stack
+
+* **Frontend:** React 19, Next.js 15 (App Router), Tailwind CSS, Lucide Icons, Canvas Confetti
+* **Backend:** Next.js Route Handlers (`/api/generate-quiz`)
+* **AI Integration:** `@google/genai` SDK (`gemini-2.5-flash`)
+
+---
+
+### Quick Deployment
+
+1. Click **[Import Project on Vercel](https://vercel.com/new)** and select this repository.
+2. Open **Project Settings → Environment Variables** and add:
+   ```env
+   GEMINI_API_KEY=your_google_ai_studio_api_key
