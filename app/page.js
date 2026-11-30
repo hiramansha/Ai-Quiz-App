@@ -23,43 +23,137 @@ import {
   Printer,
   Sun,
   Moon,
-  Code2,
-  Cpu,
-  Globe,
-  ShieldCheck,
-  BookOpen,
-  Lightbulb,
+  Play,
+  Search,
+  KeyRound,
+  X,
+  Star,
   ArrowRight,
 } from "lucide-react";
 
-const CATEGORY_CARDS = [
-  { name: "JavaScript & React", tag: "Coding", icon: Code2, color: "text-amber-600 dark:text-amber-400 bg-amber-500/10" },
-  { name: "Artificial Intelligence", tag: "Tech", icon: Cpu, color: "text-teal-600 dark:text-teal-400 bg-teal-500/10" },
-  { name: "Space & Astronomy", tag: "Science", icon: Globe, color: "text-indigo-600 dark:text-indigo-400 bg-indigo-500/10" },
-  { name: "Cybersecurity", tag: "Security", icon: ShieldCheck, color: "text-rose-600 dark:text-rose-400 bg-rose-500/10" },
-  { name: "World History", tag: "Culture", icon: BookOpen, color: "text-orange-600 dark:text-orange-400 bg-orange-500/10" },
-  { name: "Human Psychology", tag: "Mind", icon: Lightbulb, color: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10" },
+const QUIZ_CATALOG = [
+  {
+    title: "JavaScript & React",
+    subtitle: "Hooks, Closures, ES6 & Next.js",
+    emoji: "⚡",
+    tag: "Coding",
+    gradient: "from-amber-500 to-orange-600",
+    badge: "Popular",
+  },
+  {
+    title: "Artificial Intelligence",
+    subtitle: "LLMs, Transformers, RAG & Neural Nets",
+    emoji: "🤖",
+    tag: "Tech",
+    gradient: "from-violet-600 to-indigo-600",
+    badge: "Trending",
+  },
+  {
+    title: "Space & Astronomy",
+    subtitle: "Black Holes, Planets, JWST & Galaxies",
+    emoji: "🚀",
+    tag: "Science",
+    gradient: "from-cyan-500 to-blue-600",
+    badge: "New",
+  },
+  {
+    title: "Cybersecurity",
+    subtitle: "Encryption, Phishing, TLS & Zero Trust",
+    emoji: "🛡️",
+    tag: "Security",
+    gradient: "from-rose-500 to-pink-600",
+    badge: "Pro",
+  },
+  {
+    title: "General Knowledge",
+    subtitle: "World Facts, Inventions & Culture",
+    emoji: "🌍",
+    tag: "Trivia",
+    gradient: "from-emerald-500 to-teal-600",
+    badge: "Classic",
+  },
+  {
+    title: "Computer Science",
+    subtitle: "Algorithms, OS, Networks & Hardware",
+    emoji: "💻",
+    tag: "CS Core",
+    gradient: "from-blue-600 to-indigo-700",
+    badge: "Hot",
+  },
+  {
+    title: "World History",
+    subtitle: "Empires, Revolutions & Key Milestones",
+    emoji: "🏛️",
+    tag: "History",
+    gradient: "from-orange-500 to-red-600",
+    badge: "Quiz",
+  },
+  {
+    title: "Science & Nature",
+    subtitle: "Physics, Biology, Chemistry & Earth",
+    emoji: "🧬",
+    tag: "Nature",
+    gradient: "from-green-500 to-emerald-700",
+    badge: "Quiz",
+  },
+  {
+    title: "World Geography",
+    subtitle: "Capitals, Oceans, Borders & Landmarks",
+    emoji: "🗺️",
+    tag: "World",
+    gradient: "from-sky-500 to-cyan-600",
+    badge: "Quiz",
+  },
+  {
+    title: "Mathematics",
+    subtitle: "Logic, Probability, Algebra & Numbers",
+    emoji: "📐",
+    tag: "Logic",
+    gradient: "from-purple-600 to-fuchsia-600",
+    badge: "Brain",
+  },
+  {
+    title: "Movies & Cinema",
+    subtitle: "Blockbusters, Directors & Oscar Winners",
+    emoji: "🎬",
+    tag: "Entertainment",
+    gradient: "from-pink-500 to-rose-600",
+    badge: "Fun",
+  },
+  {
+    title: "Sports & Athletics",
+    subtitle: "Olympics, Football, Cricket & Champions",
+    emoji: "🏆",
+    tag: "Sports",
+    gradient: "from-yellow-500 to-amber-600",
+    badge: "Live",
+  },
 ];
 
 const OPTION_LETTERS = ["A", "B", "C", "D"];
-const LETTER_COLORS = [
-  "bg-teal-600 text-white",
-  "bg-orange-500 text-white",
-  "bg-indigo-600 text-white",
+const LETTER_BADGES = [
+  "bg-violet-600 text-white",
+  "bg-cyan-600 text-white",
+  "bg-amber-500 text-white",
   "bg-rose-500 text-white",
 ];
 
 export default function QuizApp() {
-  const [darkMode, setDarkMode] = useState(false);
-  const [view, setView] = useState("quiz"); // quiz | leaderboard
-  const [step, setStep] = useState("setup"); // setup | loading | playing | result
-  const [playerName, setPlayerName] = useState("");
-  const [topic, setTopic] = useState("");
+  const [darkMode, setDarkMode] = useState(true);
+  const [view, setView] = useState("hub"); // hub | leaderboard
+  const [step, setStep] = useState("browse"); // browse | loading | playing | result
+  const [playerName, setPlayerName] = useState("Hira");
+  const [customTopic, setCustomTopic] = useState("");
+  const [activeTopic, setActiveTopic] = useState("");
   const [difficulty, setDifficulty] = useState("Medium");
   const [count, setCount] = useState(5);
   const [soundOn, setSoundOn] = useState(true);
 
+  const [userApiKey, setUserApiKey] = useState("");
+  const [showKeyModal, setShowKeyModal] = useState(false);
+
   const [quiz, setQuiz] = useState([]);
+  const [quizSource, setQuizSource] = useState("");
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
   const [score, setScore] = useState(0);
@@ -71,7 +165,6 @@ export default function QuizApp() {
   const [timeLeft, setTimeLeft] = useState(20);
   const [timeTakenList, setTimeTakenList] = useState([]);
   const [answersLog, setAnswersLog] = useState([]);
-  const [error, setError] = useState("");
 
   const [leaderboard, setLeaderboard] = useState([]);
   const [copied, setCopied] = useState(false);
@@ -79,13 +172,20 @@ export default function QuizApp() {
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("ai_quiz_theme");
-    if (savedTheme === "dark") {
-      setDarkMode(true);
-      document.documentElement.classList.add("dark");
-    } else {
+    if (savedTheme === "light") {
       setDarkMode(false);
       document.documentElement.classList.remove("dark");
+    } else {
+      setDarkMode(true);
+      document.documentElement.classList.add("dark");
     }
+
+    const savedBoard = localStorage.getItem("ai_quiz_leaderboard");
+    const savedName = localStorage.getItem("ai_quiz_player");
+    const savedKey = localStorage.getItem("ai_quiz_custom_key");
+    if (savedBoard) setLeaderboard(JSON.parse(savedBoard));
+    if (savedName) setPlayerName(savedName);
+    if (savedKey) setUserApiKey(savedKey);
   }, []);
 
   const toggleTheme = () => {
@@ -100,6 +200,12 @@ export default function QuizApp() {
       }
       return next;
     });
+  };
+
+  const saveApiKey = (e) => {
+    e.preventDefault();
+    localStorage.setItem("ai_quiz_custom_key", userApiKey.trim());
+    setShowKeyModal(false);
   };
 
   const playSound = useCallback(
@@ -159,12 +265,47 @@ export default function QuizApp() {
     [soundOn]
   );
 
-  useEffect(() => {
-    const savedBoard = localStorage.getItem("ai_quiz_leaderboard");
-    const savedName = localStorage.getItem("ai_quiz_player");
-    if (savedBoard) setLeaderboard(JSON.parse(savedBoard));
-    if (savedName) setPlayerName(savedName);
-  }, []);
+  const launchQuiz = async (chosenTopic) => {
+    const finalTopic = chosenTopic.trim();
+    if (!finalTopic) return;
+
+    const finalName = playerName.trim() || "Challenger";
+    localStorage.setItem("ai_quiz_player", finalName);
+
+    setActiveTopic(finalTopic);
+    setView("hub");
+    setStep("loading");
+
+    try {
+      const res = await fetch("/api/generate-quiz", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          topic: finalTopic,
+          difficulty,
+          count,
+          userApiKey,
+        }),
+      });
+
+      const data = await res.json();
+      setQuiz(data.quiz);
+      setQuizSource(data.source || "AI Engine");
+      setCurrentIndex(0);
+      setScore(0);
+      setStreak(0);
+      setBestStreak(0);
+      setLifelineUsed(false);
+      setHiddenOptions([]);
+      setAnswersLog([]);
+      setTimeTakenList([]);
+      setSelectedOption(null);
+      setTimeLeft(20);
+      setStep("playing");
+    } catch {
+      setStep("browse");
+    }
+  };
 
   const handleOptionSelect = useCallback(
     (option) => {
@@ -250,44 +391,6 @@ export default function QuizApp() {
     setLifelineUsed(true);
   };
 
-  const startQuiz = async (e) => {
-    e.preventDefault();
-    if (!topic.trim()) return;
-
-    const finalName = playerName.trim() || "Guest Player";
-    localStorage.setItem("ai_quiz_player", finalName);
-
-    setStep("loading");
-    setError("");
-
-    try {
-      const res = await fetch("/api/generate-quiz", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, difficulty, count }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Something went wrong");
-
-      setQuiz(data.quiz);
-      setCurrentIndex(0);
-      setScore(0);
-      setStreak(0);
-      setBestStreak(0);
-      setLifelineUsed(false);
-      setHiddenOptions([]);
-      setAnswersLog([]);
-      setTimeTakenList([]);
-      setSelectedOption(null);
-      setTimeLeft(20);
-      setStep("playing");
-    } catch (err) {
-      setError(err.message);
-      setStep("setup");
-    }
-  };
-
   const nextQuestion = () => {
     if (currentIndex + 1 < quiz.length) {
       setCurrentIndex((prev) => prev + 1);
@@ -317,8 +420,8 @@ export default function QuizApp() {
 
     const newEntry = {
       id: Date.now(),
-      name: playerName.trim() || "Guest Player",
-      topic,
+      name: playerName.trim() || "Challenger",
+      topic: activeTopic,
       difficulty,
       score,
       total: quiz.length,
@@ -341,30 +444,30 @@ export default function QuizApp() {
       return {
         label: "S-Tier Grandmaster",
         color:
-          "text-amber-800 bg-amber-100 border-amber-300 dark:text-amber-300 dark:bg-amber-500/15 dark:border-amber-500/40",
+          "text-amber-700 bg-amber-100 border-amber-300 dark:text-amber-300 dark:bg-amber-500/15 dark:border-amber-500/40",
       };
     if (pct >= 75)
       return {
         label: "A-Grade Champion",
         color:
-          "text-teal-800 bg-teal-100 border-teal-300 dark:text-teal-300 dark:bg-teal-500/15 dark:border-teal-500/40",
+          "text-violet-700 bg-violet-100 border-violet-300 dark:text-violet-300 dark:bg-violet-500/15 dark:border-violet-500/40",
       };
     if (pct >= 50)
       return {
         label: "B-Grade Challenger",
         color:
-          "text-orange-800 bg-orange-100 border-orange-300 dark:text-orange-300 dark:bg-orange-500/15 dark:border-orange-500/40",
+          "text-cyan-700 bg-cyan-100 border-cyan-300 dark:text-cyan-300 dark:bg-cyan-500/15 dark:border-cyan-500/40",
       };
     return {
       label: "Rookie Explorer",
       color:
-        "text-rose-800 bg-rose-100 border-rose-300 dark:text-rose-300 dark:bg-rose-500/15 dark:border-rose-500/40",
+        "text-rose-700 bg-rose-100 border-rose-300 dark:text-rose-300 dark:bg-rose-500/15 dark:border-rose-500/40",
     };
   };
 
   const copyResult = () => {
     const pct = Math.round((score / quiz.length) * 100);
-    const text = `QuizForge.ai Challenge\nTopic: ${topic} (${difficulty})\nScore: ${score}/${quiz.length} (${pct}%) | Best Streak: ${bestStreak}x\nCan you beat my score?`;
+    const text = `QuizForge.ai Challenge\nTopic: ${activeTopic} (${difficulty})\nScore: ${score}/${quiz.length} (${pct}%) | Best Streak: ${bestStreak}x\nCan you beat my score?`;
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -376,52 +479,111 @@ export default function QuizApp() {
       ? (timeTakenList.reduce((a, b) => a + b, 0) / timeTakenList.length).toFixed(1)
       : "0.0";
   const grade = getGrade(percentage);
-  const topScore = leaderboard.length > 0 ? `${leaderboard[0].percentage}%` : "—";
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] text-stone-900 dark:bg-[#111318] dark:text-stone-100 flex flex-col transition-colors duration-300">
-      {/* HEADER */}
-      <header className="border-b border-stone-200/80 dark:border-stone-800 bg-[#FAF8F5]/90 dark:bg-[#111318]/90 backdrop-blur-xl sticky top-0 z-20">
+    <div className="min-h-screen bg-[#F4F6FB] text-slate-900 dark:bg-[#090B10] dark:text-slate-100 flex flex-col transition-colors duration-300">
+      {/* API KEY MODAL */}
+      {showKeyModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white dark:bg-[#121622] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 bg-violet-600/15 text-violet-600 dark:text-violet-400 rounded-xl">
+                  <KeyRound className="w-5 h-5" />
+                </div>
+                <h3 className="font-bold text-lg">Custom Gemini Key (Optional)</h3>
+              </div>
+              <button
+                onClick={() => setShowKeyModal(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              All built-in & trivia quizzes work out-of-the-box without a key! Add your free Google AI Studio key only if you want unlimited custom AI topics.
+            </p>
+            <form onSubmit={saveApiKey} className="space-y-4">
+              <input
+                type="password"
+                placeholder="AIzaSy..."
+                value={userApiKey}
+                onChange={(e) => setUserApiKey(e.target.value)}
+                className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:outline-none focus:border-violet-600"
+              />
+              <div className="flex gap-2">
+                {userApiKey && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUserApiKey("");
+                      localStorage.removeItem("ai_quiz_custom_key");
+                    }}
+                    className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-bold text-rose-500 hover:bg-rose-500/10"
+                  >
+                    Remove
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  className="flex-1 py-2.5 bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold rounded-xl text-sm shadow-md"
+                >
+                  Save Key
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* TOP NAVBAR */}
+      <header className="border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-[#090B10]/80 backdrop-blur-xl sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <button
             onClick={() => {
-              setView("quiz");
-              setStep("setup");
+              setView("hub");
+              setStep("browse");
             }}
             className="flex items-center gap-3 font-extrabold text-xl tracking-tight"
           >
-            <div className="w-9 h-9 bg-teal-700 dark:bg-teal-500 rounded-xl flex items-center justify-center shadow-md shadow-teal-700/20">
-              <Brain className="w-5 h-5 text-white dark:text-stone-950" />
+            <div className="w-9 h-9 bg-gradient-to-br from-violet-600 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg shadow-violet-600/25">
+              <Brain className="w-5 h-5 text-white" />
             </div>
             <span>
-              QuizForge<span className="text-orange-600 dark:text-teal-400">.ai</span>
+              QuizForge
+              <span className="bg-gradient-to-r from-violet-600 to-cyan-500 bg-clip-text text-transparent">
+                .ai
+              </span>
             </span>
           </button>
 
-          <div className="flex items-center gap-2.5">
-            <nav className="flex items-center gap-1 bg-stone-200/70 dark:bg-stone-900 p-1 rounded-xl">
+          <div className="flex items-center gap-2">
+            <nav className="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200/80 dark:border-slate-800">
               <button
-                onClick={() => setView("quiz")}
-                className={`px-4 py-1.5 rounded-lg text-sm font-bold transition ${
-                  view === "quiz"
-                    ? "bg-white dark:bg-teal-500 text-teal-800 dark:text-stone-950 shadow-sm"
-                    : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white"
+                onClick={() => {
+                  setView("hub");
+                  setStep("browse");
+                }}
+                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold transition ${
+                  view === "hub"
+                    ? "bg-white dark:bg-violet-600 text-violet-700 dark:text-white shadow-sm"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
-                Arena
+                Explore Quizzes
               </button>
               <button
                 onClick={() => setView("leaderboard")}
-                className={`px-4 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 transition ${
+                className={`px-3.5 py-1.5 rounded-lg text-sm font-bold flex items-center gap-1.5 transition ${
                   view === "leaderboard"
-                    ? "bg-white dark:bg-teal-500 text-teal-800 dark:text-stone-950 shadow-sm"
-                    : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white"
+                    ? "bg-white dark:bg-violet-600 text-violet-700 dark:text-white shadow-sm"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
-                <Trophy className="w-4 h-4 text-orange-500 dark:text-amber-400" />
-                <span>Leaderboard</span>
+                <Trophy className="w-4 h-4 text-amber-500" />
+                <span className="hidden sm:inline">Leaderboard</span>
                 {leaderboard.length > 0 && (
-                  <span className="text-xs bg-stone-300/70 dark:bg-stone-800 dark:text-stone-200 px-1.5 py-0.5 rounded-full">
+                  <span className="text-xs bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded-full">
                     {leaderboard.length}
                   </span>
                 )}
@@ -429,12 +591,24 @@ export default function QuizApp() {
             </nav>
 
             <button
+              onClick={() => setShowKeyModal(true)}
+              title="Optional AI Key"
+              className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition ${
+                userApiKey
+                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+                  : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-violet-500"
+              }`}
+            >
+              <KeyRound className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">{userApiKey ? "AI Key Active" : "AI Key"}</span>
+            </button>
+
+            <button
               onClick={() => setSoundOn((prev) => !prev)}
-              title={soundOn ? "Mute Sound" : "Enable Sound"}
-              className="p-2.5 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl text-stone-700 dark:text-stone-300 hover:border-teal-600 transition"
+              className="p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-700 dark:text-slate-300 hover:border-violet-500 transition"
             >
               {soundOn ? (
-                <Volume2 className="w-4 h-4 text-teal-700 dark:text-teal-400" />
+                <Volume2 className="w-4 h-4 text-violet-600 dark:text-violet-400" />
               ) : (
                 <VolumeX className="w-4 h-4" />
               )}
@@ -442,8 +616,8 @@ export default function QuizApp() {
 
             <button
               onClick={toggleTheme}
-              title={darkMode ? "Switch to Light Theme" : "Switch to Dark Theme"}
-              className="p-2.5 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl text-stone-700 dark:text-amber-400 hover:border-teal-600 transition"
+              title={darkMode ? "Light Mode" : "Dark Mode"}
+              className="p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-slate-700 dark:text-amber-400 hover:border-violet-500 transition"
             >
               {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -451,19 +625,19 @@ export default function QuizApp() {
         </div>
       </header>
 
-      {/* MAIN BODY */}
-      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8">
+      {/* MAIN CONTENT */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
         {/* LEADERBOARD VIEW */}
         {view === "leaderboard" && (
-          <div className="w-full max-w-3xl bg-white dark:bg-[#181B22] border border-stone-200 dark:border-stone-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+          <div className="max-w-3xl mx-auto bg-white dark:bg-[#121622] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3.5">
-                <div className="p-3 bg-orange-100 dark:bg-amber-500/15 rounded-2xl text-orange-600 dark:text-amber-400">
+                <div className="p-3 bg-gradient-to-br from-amber-500 to-orange-500 rounded-2xl text-white shadow-lg">
                   <Trophy className="w-7 h-7" />
                 </div>
                 <div>
                   <h2 className="text-2xl font-extrabold">Champions Leaderboard</h2>
-                  <p className="text-sm text-stone-500 dark:text-stone-400">
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
                     Top 10 highest-scoring quiz runs
                   </p>
                 </div>
@@ -474,7 +648,7 @@ export default function QuizApp() {
                     localStorage.removeItem("ai_quiz_leaderboard");
                     setLeaderboard([]);
                   }}
-                  className="text-xs font-semibold text-stone-400 hover:text-rose-600 transition"
+                  className="text-xs font-semibold text-slate-400 hover:text-rose-500 transition"
                 >
                   Reset Board
                 </button>
@@ -482,36 +656,36 @@ export default function QuizApp() {
             </div>
 
             {leaderboard.length === 0 ? (
-              <div className="py-16 text-center text-stone-400 space-y-3">
+              <div className="py-16 text-center text-slate-400 space-y-3">
                 <History className="w-11 h-11 mx-auto opacity-40" />
-                <p className="font-medium">No scores recorded yet. Complete a quiz to claim #1!</p>
+                <p className="font-medium">No scores recorded yet. Play any quiz card to claim #1!</p>
               </div>
             ) : (
               <div className="space-y-3">
                 {leaderboard.map((entry, idx) => (
                   <div
                     key={entry.id}
-                    className="flex items-center justify-between p-4 bg-[#FAF8F5] dark:bg-stone-900/90 border border-stone-200/80 dark:border-stone-800 rounded-2xl"
+                    className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl"
                   >
                     <div className="flex items-center gap-4">
                       <span
                         className={`w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-sm ${
                           idx === 0
-                            ? "bg-amber-400 text-stone-950"
+                            ? "bg-gradient-to-br from-amber-400 to-orange-500 text-white"
                             : idx === 1
-                            ? "bg-stone-300 text-stone-900"
+                            ? "bg-slate-300 text-slate-900"
                             : idx === 2
-                            ? "bg-orange-400 text-white"
-                            : "bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400"
+                            ? "bg-amber-700 text-white"
+                            : "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
                         }`}
                       >
                         #{idx + 1}
                       </span>
                       <div>
                         <p className="font-bold text-base">{entry.name}</p>
-                        <p className="text-xs text-stone-500 dark:text-stone-400">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                           {entry.topic} •{" "}
-                          <span className="text-teal-700 dark:text-teal-400 font-semibold">
+                          <span className="text-violet-600 dark:text-violet-400 font-semibold">
                             {entry.difficulty}
                           </span>{" "}
                           • {entry.avgTime}s avg
@@ -519,10 +693,10 @@ export default function QuizApp() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <p className="text-lg font-extrabold text-teal-700 dark:text-teal-400">
+                      <p className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
                         {entry.percentage}%
                       </p>
-                      <p className="text-xs text-stone-500">
+                      <p className="text-xs text-slate-500">
                         {entry.score}/{entry.total} correct
                       </p>
                     </div>
@@ -533,208 +707,180 @@ export default function QuizApp() {
           </div>
         )}
 
-        {/* SETUP STUDIO (2-COLUMN MODERN LAYOUT) */}
-        {view === "quiz" && step === "setup" && (
-          <div className="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* LEFT HERO & CATEGORIES COLUMN */}
-            <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-700/10 dark:bg-teal-400/10 text-teal-800 dark:text-teal-300 text-xs font-bold tracking-wide">
-                <Sparkles className="w-3.5 h-3.5" /> INSTANT AI QUIZ STUDIO
-              </div>
-
-              <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.12]">
-                Turn any curiosity into a{" "}
-                <span className="text-teal-700 dark:text-teal-400 underline decoration-orange-500 decoration-4 underline-offset-8">
-                  live challenge.
-                </span>
-              </h1>
-
-              <p className="text-base text-stone-600 dark:text-stone-400 leading-relaxed max-w-lg">
-                Pick a curated track below or enter any custom topic. Race against the 20-second clock, use your 50/50 lifeline, and climb the leaderboard.
-              </p>
-
-              {/* Quick Stats Strip */}
-              <div className="grid grid-cols-3 gap-3 max-w-md">
-                <div className="p-3.5 bg-white dark:bg-[#181B22] border border-stone-200 dark:border-stone-800 rounded-2xl">
-                  <p className="text-xs text-stone-500 dark:text-stone-400 font-medium">Quizzes Played</p>
-                  <p className="text-xl font-extrabold mt-0.5">{leaderboard.length}</p>
+        {/* QUIZ HUB (GAME GALLERY FORMAT) */}
+        {view === "hub" && step === "browse" && (
+          <div className="space-y-8">
+            {/* TOP HERO BANNER */}
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-violet-700 via-indigo-700 to-cyan-700 p-6 sm:p-10 text-white shadow-2xl">
+              <div className="max-w-2xl space-y-4 relative z-10">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-bold">
+                  <Star className="w-3.5 h-3.5 text-amber-300 fill-amber-300" /> INSTANT PLAY • NO SIGNUP NEEDED
                 </div>
-                <div className="p-3.5 bg-white dark:bg-[#181B22] border border-stone-200 dark:border-stone-800 rounded-2xl">
-                  <p className="text-xs text-stone-500 dark:text-stone-400 font-medium">Personal Best</p>
-                  <p className="text-xl font-extrabold text-teal-700 dark:text-teal-400 mt-0.5">{topScore}</p>
-                </div>
-                <div className="p-3.5 bg-white dark:bg-[#181B22] border border-stone-200 dark:border-stone-800 rounded-2xl">
-                  <p className="text-xs text-stone-500 dark:text-stone-400 font-medium">Lifeline</p>
-                  <p className="text-xl font-extrabold text-orange-600 dark:text-orange-400 mt-0.5">50 / 50</p>
-                </div>
-              </div>
-
-              {/* Curated Category Grid */}
-              <div className="space-y-2.5">
-                <p className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                  Popular Tracks (Click to Select)
+                <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+                  Challenge Your Brain. Level Up Fast.
+                </h1>
+                <p className="text-sm sm:text-base text-white/85 max-w-xl">
+                  Pick from 12+ interactive quiz arenas below or generate your own custom topic in 1 click.
                 </p>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                  {CATEGORY_CARDS.map((cat) => {
-                    const Icon = cat.icon;
-                    const active = topic === cat.name;
-                    return (
-                      <button
-                        type="button"
-                        key={cat.name}
-                        onClick={() => setTopic(cat.name)}
-                        className={`p-3 rounded-2xl border text-left transition flex items-start gap-2.5 ${
-                          active
-                            ? "bg-teal-700 text-white border-teal-700 dark:bg-teal-500 dark:text-stone-950 dark:border-teal-500 shadow-md"
-                            : "bg-white dark:bg-[#181B22] border-stone-200 dark:border-stone-800 hover:border-teal-600/50"
-                        }`}
-                      >
-                        <div className={`p-2 rounded-xl shrink-0 ${active ? "bg-white/20 text-white dark:text-stone-950" : cat.color}`}>
-                          <Icon className="w-4 h-4" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold truncate">{cat.name}</p>
-                          <p className={`text-[11px] ${active ? "text-white/80 dark:text-stone-900" : "text-stone-400"}`}>
-                            {cat.tag}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
+
+                {/* Inline Search & Quick Start Bar */}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    launchQuiz(customTopic || "General Knowledge");
+                  }}
+                  className="flex flex-col sm:flex-row gap-2.5 pt-2"
+                >
+                  <div className="relative flex-1">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      placeholder="Type any custom topic (e.g., Python, Solar System, History)..."
+                      value={customTopic}
+                      onChange={(e) => setCustomTopic(e.target.value)}
+                      className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white text-slate-900 placeholder:text-slate-400 font-medium text-sm focus:outline-none shadow-lg"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="px-6 py-3.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold rounded-2xl text-sm flex items-center justify-center gap-2 shadow-lg transition shrink-0"
+                  >
+                    <Sparkles className="w-4 h-4" /> Start Custom Quiz
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            {/* QUICK SETTINGS STRIP (Player Name, Difficulty, Length) */}
+            <div className="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-[#121622] border border-slate-200/90 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+              <div className="flex items-center gap-3">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  Player:
+                </span>
+                <input
+                  type="text"
+                  value={playerName}
+                  onChange={(e) => setPlayerName(e.target.value)}
+                  placeholder="Your Name"
+                  className="px-3 py-1.5 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-bold w-36 focus:outline-none focus:border-violet-500"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl">
+                  {["Easy", "Medium", "Hard"].map((lvl) => (
+                    <button
+                      key={lvl}
+                      type="button"
+                      onClick={() => setDifficulty(lvl)}
+                      className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
+                        difficulty === lvl
+                          ? "bg-violet-600 text-white shadow-sm"
+                          : "text-slate-600 dark:text-slate-400"
+                      }`}
+                    >
+                      {lvl}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl">
+                  {[5, 10, 15].map((num) => (
+                    <button
+                      key={num}
+                      type="button"
+                      onClick={() => setCount(num)}
+                      className={`px-3 py-1 rounded-lg text-xs font-bold transition ${
+                        count === num
+                          ? "bg-cyan-600 text-white shadow-sm"
+                          : "text-slate-600 dark:text-slate-400"
+                      }`}
+                    >
+                      {num} Qs
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
 
-            {/* RIGHT QUIZ CONFIGURATOR CARD */}
-            <div className="lg:col-span-6">
-              <form
-                onSubmit={startQuiz}
-                className="bg-white dark:bg-[#181B22] border border-stone-200 dark:border-stone-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6"
-              >
-                <div className="flex items-center justify-between border-b border-stone-100 dark:border-stone-800 pb-4">
-                  <div>
-                    <h2 className="text-xl font-extrabold">Configure Session</h2>
-                    <p className="text-xs text-stone-500 dark:text-stone-400">
-                      Customize your AI challenge settings
-                    </p>
-                  </div>
-                  <span className="px-3 py-1 rounded-full bg-orange-500/10 text-orange-600 dark:text-orange-400 text-xs font-bold">
-                    20s / Question
-                  </span>
-                </div>
+            {/* 12 INTERACTIVE QUIZ CARDS GRID */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-extrabold">Choose a Quiz Arena</h2>
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Click any card to play immediately
+                </span>
+              </div>
 
-                {error && (
-                  <div className="p-3.5 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 rounded-xl text-rose-600 dark:text-rose-400 text-sm font-medium">
-                    {error}
-                  </div>
-                )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {QUIZ_CATALOG.map((item) => (
+                  <div
+                    key={item.title}
+                    onClick={() => launchQuiz(item.title)}
+                    className="group cursor-pointer bg-white dark:bg-[#121622] border border-slate-200/90 dark:border-slate-800 hover:border-violet-500 rounded-3xl p-5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between gap-5"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div
+                        className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${item.gradient} flex items-center justify-center text-2xl shadow-md`}
+                      >
+                        {item.emoji}
+                      </div>
+                      <span className="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                        {item.badge}
+                      </span>
+                    </div>
 
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-2">
-                    Your Display Name
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="Enter your name (e.g., Hira)"
-                    value={playerName}
-                    onChange={(e) => setPlayerName(e.target.value)}
-                    className="w-full px-4 py-3 bg-[#FAF8F5] dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl font-medium focus:outline-none focus:border-teal-600 transition"
-                  />
-                </div>
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+                        {item.tag}
+                      </p>
+                      <h3 className="text-lg font-extrabold mt-0.5 group-hover:text-violet-600 dark:group-hover:text-violet-400 transition">
+                        {item.title}
+                      </h3>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        {item.subtitle}
+                      </p>
+                    </div>
 
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-2">
-                    Custom Topic
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g., Next.js App Router, Solar System, World Cup..."
-                    value={topic}
-                    onChange={(e) => setTopic(e.target.value)}
-                    className="w-full px-4 py-3.5 bg-[#FAF8F5] dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl font-medium focus:outline-none focus:border-teal-600 transition"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-2">
-                      Difficulty
-                    </label>
-                    <div className="grid grid-cols-3 gap-1.5 bg-[#FAF8F5] dark:bg-stone-900 p-1.5 rounded-xl border border-stone-200 dark:border-stone-800">
-                      {["Easy", "Medium", "Hard"].map((lvl) => (
-                        <button
-                          type="button"
-                          key={lvl}
-                          onClick={() => setDifficulty(lvl)}
-                          className={`py-2 rounded-lg text-xs font-bold transition ${
-                            difficulty === lvl
-                              ? "bg-teal-700 dark:bg-teal-500 text-white dark:text-stone-950 shadow-sm"
-                              : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white"
-                          }`}
-                        >
-                          {lvl}
-                        </button>
-                      ))}
+                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-bold">
+                      <span className="text-slate-500 dark:text-slate-400">
+                        {count} Questions • {difficulty}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-violet-600 dark:text-violet-400 group-hover:translate-x-1 transition">
+                        Play <Play className="w-3.5 h-3.5 fill-current" />
+                      </span>
                     </div>
                   </div>
-
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-2">
-                      Questions
-                    </label>
-                    <div className="grid grid-cols-3 gap-1.5 bg-[#FAF8F5] dark:bg-stone-900 p-1.5 rounded-xl border border-stone-200 dark:border-stone-800">
-                      {[5, 10, 15].map((num) => (
-                        <button
-                          type="button"
-                          key={num}
-                          onClick={() => setCount(num)}
-                          className={`py-2 rounded-lg text-xs font-bold transition ${
-                            count === num
-                              ? "bg-orange-500 text-white shadow-sm"
-                              : "text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white"
-                          }`}
-                        >
-                          {num} Qs
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-4 bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-stone-950 font-extrabold text-base rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-teal-700/20 transition"
-                >
-                  Start Quiz Challenge <ArrowRight className="w-5 h-5" />
-                </button>
-              </form>
+                ))}
+              </div>
             </div>
           </div>
         )}
 
         {/* LOADING SCREEN */}
-        {view === "quiz" && step === "loading" && (
-          <div className="w-full max-w-md bg-white dark:bg-[#181B22] border border-stone-200 dark:border-stone-800 rounded-3xl p-10 text-center shadow-xl space-y-4">
-            <div className="w-14 h-14 border-4 border-teal-600 dark:border-teal-400 border-t-transparent rounded-full animate-spin mx-auto" />
-            <h2 className="text-xl font-extrabold">Building &ldquo;{topic}&rdquo;</h2>
-            <p className="text-sm text-stone-500 dark:text-stone-400">
-              AI is generating {count} {difficulty.toLowerCase()} questions with explanations...
+        {view === "hub" && step === "loading" && (
+          <div className="max-w-md mx-auto my-12 bg-white dark:bg-[#121622] border border-slate-200 dark:border-slate-800 rounded-3xl p-10 text-center shadow-2xl space-y-4">
+            <div className="w-14 h-14 border-4 border-violet-600 border-t-cyan-400 rounded-full animate-spin mx-auto" />
+            <h2 className="text-xl font-extrabold">Loading &ldquo;{activeTopic}&rdquo;</h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              Preparing {count} {difficulty.toLowerCase()} questions...
             </p>
           </div>
         )}
 
-        {/* ACTIVE QUIZ ARENA */}
-        {view === "quiz" && step === "playing" && quiz[currentIndex] && (
-          <div className="w-full max-w-3xl bg-white dark:bg-[#181B22] border border-stone-200 dark:border-stone-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
-            {/* Top Game HUD */}
+        {/* PLAYING ARENA */}
+        {view === "hub" && step === "playing" && quiz[currentIndex] && (
+          <div className="max-w-3xl mx-auto bg-white dark:bg-[#121622] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="px-3.5 py-1.5 bg-teal-700/10 dark:bg-teal-400/10 text-teal-800 dark:text-teal-300 rounded-xl font-extrabold text-sm">
+                <span className="px-3.5 py-1.5 bg-violet-600/10 text-violet-700 dark:text-violet-300 rounded-xl font-extrabold text-sm">
                   Question {currentIndex + 1} / {quiz.length}
                 </span>
+                <span className="text-xs font-semibold text-slate-400 hidden sm:inline">
+                  {quizSource}
+                </span>
                 {streak >= 2 && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-orange-500 text-white font-bold text-xs shadow-sm">
+                  <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-xs shadow">
                     <Flame className="w-3.5 h-3.5" /> {streak}x Streak
                   </span>
                 )}
@@ -747,14 +893,14 @@ export default function QuizApp() {
                   onClick={useFiftyFifty}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-extrabold transition ${
                     lifelineUsed
-                      ? "bg-stone-100 dark:bg-stone-900 border-stone-200 dark:border-stone-800 text-stone-400 cursor-not-allowed line-through"
-                      : "bg-orange-500/10 border-orange-500/30 text-orange-600 dark:text-orange-400 hover:bg-orange-500/20"
+                      ? "bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-400 cursor-not-allowed line-through"
+                      : "bg-cyan-500/10 border-cyan-500/30 text-cyan-700 dark:text-cyan-400 hover:bg-cyan-500/20"
                   }`}
                 >
                   <Split className="w-3.5 h-3.5" /> 50/50
                 </button>
 
-                <div className="px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-stone-900 font-extrabold text-sm text-teal-700 dark:text-teal-400">
+                <div className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 font-extrabold text-sm text-emerald-600 dark:text-emerald-400">
                   Score: {score}
                 </div>
 
@@ -762,7 +908,7 @@ export default function QuizApp() {
                   className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-mono font-extrabold text-sm ${
                     timeLeft <= 5
                       ? "bg-rose-600 text-white animate-pulse"
-                      : "bg-stone-900 text-white dark:bg-stone-800"
+                      : "bg-slate-900 text-white dark:bg-slate-800"
                   }`}
                 >
                   <Clock className="w-4 h-4" /> {timeLeft}s
@@ -770,24 +916,23 @@ export default function QuizApp() {
               </div>
             </div>
 
-            {/* Timer Progress Bar */}
-            <div className="w-full bg-stone-200 dark:bg-stone-800 h-2.5 rounded-full overflow-hidden">
+            <div className="w-full bg-slate-200 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
               <div
                 className={`h-full transition-all duration-1000 linear ${
-                  timeLeft <= 5 ? "bg-rose-500" : "bg-teal-600 dark:bg-teal-400"
+                  timeLeft <= 5
+                    ? "bg-rose-500"
+                    : "bg-gradient-to-r from-violet-600 to-cyan-500"
                 }`}
                 style={{ width: `${(timeLeft / 20) * 100}%` }}
               />
             </div>
 
-            {/* Question Card */}
-            <div className="p-5 bg-[#FAF8F5] dark:bg-stone-900/90 border border-stone-200/80 dark:border-stone-800 rounded-2xl">
+            <div className="p-5 bg-slate-50 dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-2xl">
               <h2 className="text-xl sm:text-2xl font-extrabold leading-snug">
                 {quiz[currentIndex].question}
               </h2>
             </div>
 
-            {/* Colorful A/B/C/D Options */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {quiz[currentIndex].options.map((opt, idx) => {
                 const isHidden = hiddenOptions.includes(opt);
@@ -795,11 +940,11 @@ export default function QuizApp() {
                 const isCorrect = opt === quiz[currentIndex].correctAnswer;
 
                 let cardStyle =
-                  "bg-white dark:bg-stone-900 border-stone-200 dark:border-stone-800 hover:border-teal-600 dark:hover:border-teal-400 hover:-translate-y-0.5 shadow-sm";
+                  "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-violet-500 hover:-translate-y-0.5 shadow-sm";
 
                 if (isHidden) {
                   cardStyle =
-                    "bg-stone-100 dark:bg-stone-950 border-stone-200 dark:border-stone-900 opacity-30 cursor-not-allowed";
+                    "bg-slate-100 dark:bg-slate-950 border-slate-200 dark:border-slate-900 opacity-30 cursor-not-allowed";
                 } else if (selectedOption !== null) {
                   if (isCorrect)
                     cardStyle =
@@ -809,7 +954,7 @@ export default function QuizApp() {
                       "bg-rose-50 border-rose-500 text-rose-950 dark:bg-rose-500/20 dark:border-rose-400 dark:text-rose-200";
                   else
                     cardStyle =
-                      "bg-white dark:bg-stone-900 border-stone-200 dark:border-stone-800 opacity-45";
+                      "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 opacity-45";
                 }
 
                 return (
@@ -821,7 +966,7 @@ export default function QuizApp() {
                   >
                     <div className="flex items-center gap-3.5">
                       <span
-                        className={`w-9 h-9 rounded-xl text-sm font-extrabold flex items-center justify-center shrink-0 ${LETTER_COLORS[idx]}`}
+                        className={`w-9 h-9 rounded-xl text-sm font-extrabold flex items-center justify-center shrink-0 ${LETTER_BADGES[idx]}`}
                       >
                         {OPTION_LETTERS[idx]}
                       </span>
@@ -840,18 +985,17 @@ export default function QuizApp() {
               })}
             </div>
 
-            {/* Instant AI Explanation Drawer */}
             {selectedOption !== null && (
-              <div className="p-5 bg-teal-700/5 dark:bg-teal-500/10 border border-teal-700/20 dark:border-teal-400/20 rounded-2xl space-y-4">
+              <div className="p-5 bg-violet-600/5 dark:bg-violet-500/10 border border-violet-500/20 rounded-2xl space-y-4">
                 <p className="text-sm leading-relaxed">
-                  <span className="font-extrabold text-teal-800 dark:text-teal-300">
-                    Why this is right:{" "}
+                  <span className="font-extrabold text-violet-700 dark:text-violet-300">
+                    Explanation:{" "}
                   </span>
                   {quiz[currentIndex].explanation}
                 </p>
                 <button
                   onClick={nextQuestion}
-                  className="w-full py-3.5 bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-stone-950 font-extrabold rounded-xl flex items-center justify-center gap-2 transition"
+                  className="w-full py-3.5 bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-extrabold rounded-xl flex items-center justify-center gap-2 shadow-lg transition"
                 >
                   {currentIndex + 1 < quiz.length ? "Next Question" : "See Final Results"}{" "}
                   <ArrowRight className="w-4 h-4" />
@@ -861,9 +1005,9 @@ export default function QuizApp() {
           </div>
         )}
 
-        {/* RESULT & ANALYTICS SCREEN */}
-        {view === "quiz" && step === "result" && (
-          <div className="w-full max-w-2xl bg-white dark:bg-[#181B22] border border-stone-200 dark:border-stone-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+        {/* RESULT SCREEN */}
+        {view === "hub" && step === "result" && (
+          <div className="max-w-2xl mx-auto bg-white dark:bg-[#121622] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
             <div className="text-center space-y-2.5">
               <div
                 className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border text-xs font-extrabold ${grade.color}`}
@@ -871,32 +1015,32 @@ export default function QuizApp() {
                 <Award className="w-4 h-4" /> {grade.label}
               </div>
               <h2 className="text-3xl font-extrabold">
-                Well played, {playerName.trim() || "Challenger"}!
+                Awesome job, {playerName.trim() || "Challenger"}!
               </h2>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="p-4 bg-[#FAF8F5] dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl text-center">
-                <Trophy className="w-5 h-5 text-orange-500 mx-auto mb-1" />
+              <div className="p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-center">
+                <Trophy className="w-5 h-5 text-amber-500 mx-auto mb-1" />
                 <p className="text-xl font-extrabold">
                   {score}/{quiz.length}
                 </p>
-                <p className="text-xs text-stone-500 font-medium">Score</p>
+                <p className="text-xs text-slate-500 font-medium">Score</p>
               </div>
-              <div className="p-4 bg-[#FAF8F5] dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl text-center">
-                <BarChart3 className="w-5 h-5 text-teal-600 mx-auto mb-1" />
+              <div className="p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-center">
+                <BarChart3 className="w-5 h-5 text-violet-500 mx-auto mb-1" />
                 <p className="text-xl font-extrabold">{percentage}%</p>
-                <p className="text-xs text-stone-500 font-medium">Accuracy</p>
+                <p className="text-xs text-slate-500 font-medium">Accuracy</p>
               </div>
-              <div className="p-4 bg-[#FAF8F5] dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl text-center">
-                <Zap className="w-5 h-5 text-indigo-500 mx-auto mb-1" />
+              <div className="p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-center">
+                <Zap className="w-5 h-5 text-cyan-500 mx-auto mb-1" />
                 <p className="text-xl font-extrabold">{avgSpeed}s</p>
-                <p className="text-xs text-stone-500 font-medium">Avg Speed</p>
+                <p className="text-xs text-slate-500 font-medium">Avg Speed</p>
               </div>
-              <div className="p-4 bg-[#FAF8F5] dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl text-center">
+              <div className="p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-center">
                 <Flame className="w-5 h-5 text-rose-500 mx-auto mb-1" />
                 <p className="text-xl font-extrabold">{bestStreak}x</p>
-                <p className="text-xs text-stone-500 font-medium">Best Streak</p>
+                <p className="text-xs text-slate-500 font-medium">Best Streak</p>
               </div>
             </div>
 
@@ -904,13 +1048,13 @@ export default function QuizApp() {
               {answersLog.map((item, i) => (
                 <div
                   key={i}
-                  className="p-4 bg-[#FAF8F5] dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl text-sm space-y-1.5"
+                  className="p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl text-sm space-y-1.5"
                 >
                   <div className="flex justify-between gap-2">
                     <p className="font-bold">
                       {i + 1}. {item.question}
                     </p>
-                    <span className="text-xs text-stone-400 shrink-0">{item.timeSpent}s</span>
+                    <span className="text-xs text-slate-400 shrink-0">{item.timeSpent}s</span>
                   </div>
                   <p
                     className={
@@ -926,7 +1070,7 @@ export default function QuizApp() {
                       Correct Answer: {item.correct}
                     </p>
                   )}
-                  <p className="text-xs text-stone-500 dark:text-stone-400 pt-1">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 pt-1">
                     {item.explanation}
                   </p>
                 </div>
@@ -936,7 +1080,7 @@ export default function QuizApp() {
             <div className="grid grid-cols-3 gap-2.5">
               <button
                 onClick={copyResult}
-                className="py-3.5 bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 font-bold rounded-xl flex items-center justify-center gap-2 text-sm transition"
+                className="py-3.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold rounded-xl flex items-center justify-center gap-2 text-sm transition"
               >
                 {copied ? (
                   <Check className="w-4 h-4 text-emerald-600" />
@@ -947,15 +1091,15 @@ export default function QuizApp() {
               </button>
               <button
                 onClick={() => window.print()}
-                className="py-3.5 bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 font-bold rounded-xl flex items-center justify-center gap-2 text-sm transition"
+                className="py-3.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 font-bold rounded-xl flex items-center justify-center gap-2 text-sm transition"
               >
                 <Printer className="w-4 h-4" /> Save PDF
               </button>
               <button
-                onClick={() => setStep("setup")}
-                className="py-3.5 bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-stone-950 font-extrabold rounded-xl flex items-center justify-center gap-2 text-sm transition"
+                onClick={() => setStep("browse")}
+                className="py-3.5 bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-extrabold rounded-xl flex items-center justify-center gap-2 text-sm transition"
               >
-                <RotateCcw className="w-4 h-4" /> Play Again
+                <RotateCcw className="w-4 h-4" /> More Quizzes
               </button>
             </div>
           </div>
